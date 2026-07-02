@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toko Rukun — Belanja Kebutuhan Harian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1B16;
+    --paper:#FAF3E7;
+    --paper-2:#F1E8D6;
+    --green:#1F4D36;
+    --green-dark:#153826;
+    --mustard:#E8A33D;
+    --brick:#C1502E;
+    --blue:#2B5C8A;
+    --line: rgba(27,27,22,0.14);
+    --card: #FFFDF8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ background:var(--paper); color:var(--ink); font-family:'Work Sans', sans-serif; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,.display{ font-family:'Fraunces', serif; letter-spacing:-0.01em; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  :focus-visible{outline:3px solid var(--mustard); outline-offset:2px;}
+  .hidden{ display:none !important; }
+
+  /* ---------- Auth screen ---------- */
+  #authScreen{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--green-dark); padding:24px; }
+  .auth-card{ background:var(--paper); border-radius:18px; width:100%; max-width:400px; padding:30px 28px; box-shadow:0 20px 60px rgba(0,0,0,0.35); }
+  .auth-brand{ display:flex; align-items:center; gap:10px; margin-bottom:18px;}
+  .auth-brand .mark{ width:36px;height:36px;border-radius:9px; background:var(--mustard); color:var(--green-dark);
+    display:flex;align-items:center;justify-content:center; font-family:'Fraunces',serif; font-weight:700;}
+  .auth-brand span{ font-size:1.15rem; font-weight:600; }
+  .role-tabs{ display:flex; background:var(--paper-2); border-radius:10px; padding:4px; margin-bottom:18px; }
+  .role-tab{ flex:1; border:none; background:none; padding:9px; border-radius:8px; font-weight:600; font-size:0.86rem; color:#6b6b5c;}
+  .role-tab.active{ background:var(--green); color:var(--paper); }
+  .sub-tabs{ display:flex; gap:16px; margin-bottom:14px; border-bottom:1px solid var(--line); }
+  .sub-tab{ background:none; border:none; padding:6px 2px 10px; font-size:0.86rem; font-weight:600; color:#8a8a7a; border-bottom:2px solid transparent; }
+  .sub-tab.active{ color:var(--green-dark); border-color:var(--brick); }
+  .auth-field{ margin-bottom:12px; }
+  .auth-field label{ display:block; font-size:0.78rem; font-weight:600; margin-bottom:5px; }
+  .auth-field input{ width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:8px; font-family:'Work Sans',sans-serif; font-size:0.9rem; background:#fff; }
+  .auth-submit{ width:100%; background:var(--brick); color:#fff; border:none; padding:12px; border-radius:9px; font-weight:600; font-size:0.92rem; margin-top:6px; }
+  .auth-submit:hover{ background:#a53f22; }
+  .auth-hint{ font-size:0.74rem; color:#8a8a7a; margin-top:10px; text-align:center; line-height:1.5;}
+  .auth-error{ background:#fbe3da; color:var(--brick); font-size:0.8rem; padding:9px 11px; border-radius:7px; margin-bottom:12px; }
+  .guest-btn{ width:100%; background:none; border:1.5px solid var(--line); padding:11px; border-radius:9px; font-weight:600; font-size:0.86rem; margin-top:10px; color:var(--green-dark); }
+  .guest-btn:hover{ border-color:var(--green); }
+
+  /* ---------- Header ---------- */
+  header{ position:sticky; top:0; z-index:30; background:var(--green); color:var(--paper); padding:14px 20px; box-shadow:0 2px 0 rgba(0,0,0,0.08); }
+  .header-inner{ max-width:1150px; margin:0 auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .brand{ display:flex; align-items:center; gap:10px; font-size:1.2rem; font-weight:600; white-space:nowrap; }
+  .brand .mark{ width:32px;height:32px;border-radius:8px; background:var(--mustard); color:var(--green-dark);
+    display:flex;align-items:center;justify-content:center; font-family:'Fraunces',serif; font-weight:700; font-size:1rem;}
+  .search{ flex:1; display:flex; align-items:center; background:rgba(250,243,231,0.12); border:1px solid rgba(250,243,231,0.28);
+    border-radius:999px; padding:8px 16px; max-width:380px; min-width:140px; }
+  .search input{ background:transparent; border:none; color:var(--paper); font-family:'Work Sans',sans-serif; font-size:0.9rem; width:100%; outline:none; }
+  .search input::placeholder{color:rgba(250,243,231,0.6);}
+  .header-actions{ display:flex; align-items:center; gap:8px; margin-left:auto; flex-wrap:wrap; }
+  .user-pill{ cursor:pointer; border:none; font-size:0.8rem; background:rgba(250,243,231,0.14); color:var(--paper);
+    padding:8px 14px; border-radius:999px; white-space:nowrap; }
+  .user-pill:hover{ background:rgba(250,243,231,0.24); }
+  .header-btn{ position:relative; background:rgba(250,243,231,0.14); color:var(--paper); border:1px solid rgba(250,243,231,0.3);
+    border-radius:999px; padding:9px 15px; font-weight:600; font-size:0.82rem; white-space:nowrap; }
+  .header-btn:hover{ background:rgba(250,243,231,0.24); }
+  .ping{ position:absolute; top:-5px; right:-5px; background:var(--brick); color:#fff; border-radius:999px;
+    min-width:18px; height:18px; font-size:0.66rem; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+  .cart-btn{ position:relative; background:var(--mustard); color:var(--green-dark); border:none; border-radius:999px;
+    padding:10px 16px; font-weight:600; font-size:0.88rem; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  .cart-badge{ background:var(--brick); color:#fff; border-radius:999px; min-width:20px; height:20px;
+    display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:700; padding:0 5px; }
+
+  /* ---------- Hero ---------- */
+  .hero{ max-width:1100px; margin:0 auto; padding:44px 20px 8px; }
+  .hero .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--brick); margin-bottom:10px; display:block; }
+  .hero h1{ font-size:clamp(1.7rem, 4vw, 2.5rem); line-height:1.1; margin:0 0 10px; max-width:640px; color:var(--green-dark); }
+  .hero p{ max-width:520px; color:#4a4a3f; margin:0; font-size:1rem; line-height:1.5;}
+
+  /* ---------- Category chips ---------- */
+  .chips{ max-width:1100px; margin:26px auto 0; padding:0 20px; display:flex; gap:10px; flex-wrap:wrap; }
+  .chip{ border:1.5px solid var(--line); background:var(--card); padding:8px 16px; border-radius:999px; font-size:0.86rem; font-weight:500; transition:all .15s ease; }
+  .chip.active{ background:var(--green); color:var(--paper); border-color:var(--green); }
+  .chip:hover:not(.active){ border-color:var(--green); }
+
+  /* ---------- Grid ---------- */
+  .grid{ max-width:1100px; margin:24px auto 80px; padding:0 20px; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .card-top{ background:var(--paper-2); height:110px; display:flex; align-items:center; justify-content:center; font-size:2.6rem; }
+  .card-body{ padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .card-cat{ font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--brick); font-weight:600;}
+  .card-name{ font-weight:600; font-size:0.98rem; line-height:1.3; }
+  .card-unit{ font-size:0.78rem; color:#77776a; margin-top:-6px;}
+  .tag-row{ margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px dashed var(--line); }
+  .price-tag{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1rem; color:var(--green-dark); position:relative; padding-left:4px; }
+  .price-tag::before{ content:"Rp"; font-size:0.7rem; font-weight:500; margin-right:2px; color:#77776a;}
+  .add-btn{ background:var(--green); color:var(--paper); border:none; border-radius:8px; width:34px; height:34px; font-size:1.1rem; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  .add-btn:hover{ background:var(--green-dark); }
+  .qty-stepper{ display:flex; align-items:center; gap:8px; background:var(--paper-2); border-radius:8px; padding:4px 6px; }
+  .qty-stepper button{ background:none; border:none; width:24px; height:24px; font-size:1rem; font-weight:700; color:var(--green-dark); }
+  .qty-stepper span{ min-width:16px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:0.88rem;}
+
+  /* ---------- Cart drawer ---------- */
+  .overlay{ position:fixed; inset:0; background:rgba(21,20,14,0.45); opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:40; }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .drawer{ position:fixed; top:0; right:0; height:100%; width:min(380px, 92vw); background:var(--paper); z-index:50;
+    transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; box-shadow:-8px 0 24px rgba(0,0,0,0.15); }
+  .drawer.show{ transform:translateX(0); }
+  .drawer-head{ padding:18px 20px; background:var(--green); color:var(--paper); display:flex; align-items:center; justify-content:space-between; }
+  .drawer-head h2{ margin:0; font-size:1.2rem; }
+  .drawer-head button{ background:none; border:none; color:var(--paper); font-size:1.4rem; line-height:1;}
+  .drawer-body{ flex:1; overflow-y:auto; padding:16px 20px; }
+  .empty-cart{ text-align:center; padding:40px 10px; color:#77776a; }
+  .empty-cart .mark{ font-size:2.4rem; display:block; margin-bottom:10px;}
+  .cart-item{ display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .cart-item .icon{ font-size:1.6rem; width:38px; text-align:center; }
+  .cart-item .info{ flex:1; }
+  .cart-item .name{ font-weight:600; font-size:0.92rem; }
+  .cart-item .unit-price{ font-size:0.76rem; color:#77776a; font-family:'JetBrains Mono',monospace; }
+  .cart-item .row-bottom{ display:flex; align-items:center; justify-content:space-between; margin-top:6px;}
+  .remove-link{ background:none; border:none; color:var(--brick); font-size:0.76rem; text-decoration:underline; padding:0;}
+  .drawer-foot{ padding:18px 20px; border-top:1px solid var(--line); background:var(--card); }
+  .subtotal-row{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;}
+  .subtotal-row .label{ font-size:0.88rem; color:#4a4a3f;}
+  .subtotal-row .amount{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.25rem; color:var(--green-dark);}
+  .checkout-btn{ width:100%; background:var(--brick); color:#fff; border:none; padding:13px; border-radius:10px; font-weight:600; font-size:0.98rem; }
+  .checkout-btn:disabled{ background:#c9c3b3; cursor:not-allowed; }
+  .checkout-btn:hover:not(:disabled){ background:#a53f22; }
+
+  /* ---------- Checkout modal ---------- */
+  .modal-overlay{ position:fixed; inset:0; background:rgba(21,20,14,0.55); display:none; align-items:center; justify-content:center; z-index:60; padding:20px; }
+  .modal-overlay.show{ display:flex; }
+  .modal{ background:var(--paper); border-radius:16px; max-width:440px; width:100%; max-height:88vh; overflow-y:auto; }
+  .modal-head{ padding:20px 22px 6px; }
+  .modal-head h2{ margin:0 0 4px; font-size:1.3rem; color:var(--green-dark);}
+  .modal-head p{ margin:0; font-size:0.85rem; color:#77776a;}
+  .modal-body{ padding:16px 22px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:0.8rem; font-weight:600; margin-bottom:6px; }
+  .field input, .field select, .field textarea{ width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:8px;
+    font-family:'Work Sans',sans-serif; font-size:0.92rem; background:#fff; }
+  .field textarea{ resize:vertical; min-height:56px; }
+  .receipt{ font-family:'JetBrains Mono',monospace; font-size:0.82rem; background:var(--card); border:1px dashed var(--line); border-radius:10px; padding:16px; margin-top:8px; }
+  .receipt .r-title{ text-align:center; font-weight:700; letter-spacing:0.06em; margin-bottom:4px;}
+  .receipt .r-sub{ text-align:center; color:#77776a; font-size:0.72rem; margin-bottom:10px;}
+  .receipt hr{ border:none; border-top:1px dashed var(--line); margin:8px 0; }
+  .r-line{ display:flex; justify-content:space-between; gap:8px; padding:2px 0; }
+  .r-line .qty{ color:#77776a; }
+  .r-total{ display:flex; justify-content:space-between; font-weight:700; font-size:0.92rem; padding-top:6px; }
+  .modal-foot{ padding:6px 22px 22px; display:flex; flex-direction:column; gap:10px;}
+  .primary-btn{ background:var(--green); color:#fff; border:none; border-radius:10px; padding:13px; font-weight:600; font-size:0.95rem;
+    display:flex; align-items:center; justify-content:center; gap:8px; }
+  .primary-btn:hover{ background:var(--green-dark); }
+  .cancel-btn{ background:none; border:none; color:#77776a; font-size:0.85rem; text-decoration:underline; }
+
+  /* ---------- Profile modal ---------- */
+  .profile-save-msg{ font-size:0.78rem; color:var(--green-dark); background:#e4efe6; padding:8px 11px; border-radius:7px; margin-top:4px; display:none; }
+  .profile-save-msg.show{ display:block; }
+  .profile-error{ font-size:0.78rem; background:#fbe3da; color:var(--brick); padding:8px 11px; border-radius:7px; margin-bottom:10px; display:none; }
+  .profile-error.show{ display:block; }
+  .field-hint{ font-size:0.72rem; color:#8a8a7a; margin-top:-8px; margin-bottom:12px; }
+
+  /* ---------- Admin panel ---------- */
+  #adminScreen{ max-width:1050px; margin:0 auto; padding:32px 20px 80px; }
+  .admin-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;}
+  .admin-head h1{ margin:0; font-size:1.6rem; color:var(--green-dark); }
+  .admin-tabs{ display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap; }
+  .admin-tab{ position:relative; border:1.5px solid var(--line); background:var(--card); padding:9px 18px; border-radius:999px; font-weight:600; font-size:0.86rem; }
+  .admin-tab.active{ background:var(--green); color:var(--paper); border-color:var(--green); }
+  .admin-grid{ display:grid; grid-template-columns:320px 1fr; gap:24px; align-items:start; }
+  @media (max-width:800px){ .admin-grid{ grid-template-columns:1fr; } }
+  .admin-panel{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .admin-panel h3{ margin:0 0 14px; font-size:1.05rem; }
+  .admin-submit{ width:100%; background:var(--green); color:var(--paper); border:none; padding:12px; border-radius:9px; font-weight:600; font-size:0.9rem; margin-top:4px;}
+  .admin-submit:hover{ background:var(--green-dark); }
+  .admin-cancel{ width:100%; background:none; border:1.5px solid var(--line); padding:10px; border-radius:9px; font-weight:600; font-size:0.84rem; margin-top:8px; color:#6b6b5c;}
+  .table-wrap{ background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:0.86rem; }
+  th{ text-align:left; background:var(--paper-2); padding:11px 14px; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em; color:#6b6b5c; white-space:nowrap; }
+  td{ padding:11px 14px; border-top:1px solid var(--line); vertical-align:top; }
+  td.num{ font-family:'JetBrains Mono',monospace; white-space:nowrap; }
+  .row-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .icon-btn{ background:none; border:1px solid var(--line); border-radius:7px; padding:5px 10px; font-size:0.78rem; font-weight:600; white-space:nowrap; }
+  .icon-btn.edit:hover{ border-color:var(--green); color:var(--green-dark); }
+  .icon-btn.del:hover{ border-color:var(--brick); color:var(--brick); }
+  .icon-btn.go:hover{ border-color:var(--blue); color:var(--blue); }
+  .admin-toast{ font-size:0.78rem; color:var(--green-dark); background:#e4efe6; padding:8px 11px; border-radius:7px; margin-top:10px; display:none;}
+  .admin-toast.show{ display:block; }
+  .empty-state{ text-align:center; padding:40px 20px; color:#8a8a7a; font-size:0.9rem; }
+
+  /* status badges */
+  .status-badge{ display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.74rem; font-weight:700; white-space:nowrap; }
+  .status-Menunggu{ background:#fdeed0; color:#a06b0a; }
+  .status-Diproses{ background:#dce8f5; color:var(--blue); }
+  .status-Dikirim{ background:#e2ddf7; color:#5d3fa8; }
+  .status-Selesai{ background:#dcefdf; color:var(--green-dark); }
+  .status-Dibatalkan{ background:#fbe3da; color:var(--brick); }
+
+  .order-items-mini{ font-size:0.78rem; color:#5a5a4d; line-height:1.5; }
+
+  /* ---------- Orders screen (user) ---------- */
+  #ordersScreen{ max-width:760px; margin:0 auto; padding:32px 20px 80px; }
+  .orders-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+  .orders-head h1{ margin:0; font-size:1.6rem; color:var(--green-dark); }
+  .order-card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
+  .order-card-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .order-id{ font-family:'JetBrains Mono',monospace; font-size:0.76rem; color:#8a8a7a; }
+  .order-date{ font-size:0.76rem; color:#8a8a7a; margin-top:2px;}
+  .order-total{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--green-dark); }
+  .order-progress{ display:flex; gap:4px; margin:12px 0; }
+  .order-progress .seg{ flex:1; height:5px; border-radius:3px; background:var(--line); }
+  .order-progress .seg.done{ background:var(--green); }
+  .order-progress .seg.cancelled{ background:var(--brick); }
+
+  footer{ text-align:center; padding:26px 20px 40px; color:#8a8a7a; font-size:0.8rem; }
+
+  .fallback-banner{
+    background:#fdeed0; color:#7a5209; font-size:0.78rem; text-align:center;
+    padding:8px 16px; border-bottom:1px solid rgba(122,82,9,0.15);
+  }
+  .fallback-banner b{ font-weight:700; }
+</style>
+</head>
+<body>
+
+<div class="fallback-banner hidden" id="fallbackBanner">
+  ⚠️ <b>Mode Lokal:</b> data hanya tersimpan di browser ini (tidak dibagikan ke pengguna lain). Untuk fitur pesanan real-time antar admin &amp; pelanggan, buka file ini di dalam chat Claude.
+</div>
+
+<!-- ================= AUTH SCREEN ================= -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="mark">TR</span><span>Toko Rukun</span></div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tabCustomer">Pelanggan</button>
+      <button class="role-tab" id="tabAdmin">Admin</button>
+    </div>
+
+    <div id="customerAuth">
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="subLogin">Masuk</button>
+        <button class="sub-tab" id="subRegister">Daftar</button>
+      </div>
+      <div id="authError" class="auth-error hidden"></div>
+
+      <form id="customerLoginForm">
+        <div class="auth-field"><label>Username</label><input type="text" id="loginUser" autocomplete="username" required></div>
+        <div class="auth-field"><label>Kata Sandi</label><input type="password" id="loginPass" autocomplete="current-password" required></div>
+        <button class="auth-submit" type="submit">Masuk</button>
+      </form>
+
+      <form id="customerRegisterForm" class="hidden">
+        <div class="auth-field"><label>Nama Lengkap</label><input type="text" id="regName" required></div>
+        <div class="auth-field"><label>No. HP</label><input type="tel" id="regPhone" required></div>
+        <div class="auth-field"><label>Username</label><input type="text" id="regUser" required></div>
+        <div class="auth-field"><label>Kata Sandi</label><input type="password" id="regPass" required></div>
+        <button class="auth-submit" type="submit">Daftar &amp; Masuk</button>
+      </form>
+
+      <button class="guest-btn" id="guestBtn">Lihat-lihat dulu tanpa masuk</button>
+    </div>
+
+    <div id="adminAuth" class="hidden">
+      <div id="adminAuthError" class="auth-error hidden"></div>
+      <form id="adminLoginForm">
+        <div class="auth-field"><label>Username Admin</label><input type="text" id="adminUser" required></div>
+        <div class="auth-field"><label>Kata Sandi</label><input type="password" id="adminPass" required></div>
+        <button class="auth-submit" type="submit">Masuk sebagai Admin</button>
+      </form>
+      <div class="auth-hint">Demo akun admin: <b>admin</b> / <b>admin123</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHOP SCREEN ================= -->
+<div id="shopScreen" class="hidden">
+  <header>
+    <div class="header-inner">
+      <div class="brand"><span class="mark">TR</span> Toko Rukun</div>
+      <div class="search"><input id="searchInput" type="text" placeholder="Cari beras, minyak, sabun..."></div>
+      <div class="header-actions">
+        <button class="header-btn" id="myOrdersBtn">Pesanan Saya<span class="ping hidden" id="ordersPing">0</span></button>
+        <button class="user-pill" id="userPill"></button>
+        <button class="header-btn hidden" id="goAdminBtn">Panel Admin<span class="ping hidden" id="adminPing">0</span></button>
+        <button class="header-btn" id="logoutBtn">Keluar</button>
+        <button class="cart-btn" id="openCart">🛒 Keranjang <span class="cart-badge" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">Buka setiap hari · 07.00–21.00</span>
+    <h1 class="display">Belanja kebutuhan harian, pesan langsung di web ini.</h1>
+    <p>Pilih barang, atur jumlahnya, lalu kirim pesanan. Toko akan memproses pesanan Anda dan statusnya akan ter-update langsung di halaman "Pesanan Saya".</p>
+  </section>
+
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+
+  <footer>Toko Rukun · Pesanan diproses langsung melalui sistem ini oleh admin toko.</footer>
+</div>
+
+<!-- ================= MY ORDERS SCREEN (customer) ================= -->
+<div id="ordersScreen" class="hidden">
+  <div class="orders-head">
+    <h1 class="display">Pesanan Saya</h1>
+    <button class="header-btn" style="background:var(--paper-2); color:var(--green-dark); border-color:var(--line);" id="backToShopFromOrders">Kembali ke Toko</button>
+  </div>
+  <div id="ordersList"></div>
+</div>
+
+<!-- ================= ADMIN SCREEN ================= -->
+<div id="adminScreen" class="hidden">
+  <div class="admin-head">
+    <h1 class="display">Panel Admin</h1>
+    <div style="display:flex; gap:8px;">
+      <button class="header-btn" style="background:var(--paper-2); color:var(--green-dark); border-color:var(--line);" id="backToShopBtn">Kembali ke Toko</button>
+      <button class="header-btn" style="background:var(--paper-2); color:var(--green-dark); border-color:var(--line);" id="adminLogoutBtn">Keluar</button>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="admin-tab active" id="adminTabOrders">Pesanan Masuk<span class="ping hidden" id="ordersTabPing">0</span></button>
+    <button class="admin-tab" id="adminTabProducts">Kelola Barang</button>
+  </div>
+
+  <!-- Orders tab -->
+  <div id="adminOrdersPanel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Pelanggan</th><th>Barang</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="adminOrdersBody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state hidden" id="adminOrdersEmpty">Belum ada pesanan masuk.</div>
+  </div>
+
+  <!-- Products tab -->
+  <div id="adminProductsPanel" class="hidden">
+    <div class="admin-grid">
+      <div class="admin-panel">
+        <h3 id="formTitle">Tambah Barang Baru</h3>
+        <form id="productForm">
+          <div class="field"><label>Nama Barang</label><input type="text" id="pName" required></div>
+          <div class="field"><label>Kategori</label>
+            <select id="pCat"><option>Sembako</option><option>Minuman</option><option>Snack</option><option>Kebersihan</option></select>
+          </div>
+          <div class="field"><label>Satuan</label><input type="text" id="pUnit" placeholder="cth: per 1 kg" required></div>
+          <div class="field"><label>Harga (Rp)</label><input type="number" id="pPrice" min="0" required></div>
+          <div class="field"><label>Ikon (emoji)</label><input type="text" id="pIcon" maxlength="4" placeholder="🌾" required></div>
+          <button type="submit" class="admin-submit" id="submitProductBtn">Simpan Barang</button>
+          <button type="button" class="admin-cancel hidden" id="cancelEditBtn">Batal edit</button>
+        </form>
+        <div class="admin-toast" id="adminToast"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Barang</th><th>Kategori</th><th>Harga</th><th></th></tr></thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CART DRAWER ================= -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2>Keranjang Anda</h2>
+    <button id="closeCart" aria-label="Tutup keranjang">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <div class="subtotal-row"><span class="label">Subtotal</span><span class="amount mono" id="subtotalAmount">Rp 0</span></div>
+    <button class="checkout-btn" id="checkoutBtn" disabled>Lanjut ke Pemesanan</button>
+  </div>
+</div>
+
+<!-- ================= CHECKOUT MODAL ================= -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="display">Konfirmasi Pesanan</h2>
+      <p>Pesanan akan langsung dikirim ke toko dan diproses oleh admin.</p>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label for="custName">Nama Penerima</label><input id="custName" type="text" placeholder="Nama lengkap"></div>
+      <div class="field"><label for="custAddr">Alamat Pengiriman</label><textarea id="custAddr" placeholder="Nama jalan, nomor rumah, patokan"></textarea></div>
+      <div class="field"><label for="custPay">Metode Pembayaran</label>
+        <select id="custPay"><option>Bayar di Tempat (COD)</option><option>Transfer Bank</option><option>QRIS</option></select>
+      </div>
+      <div class="receipt" id="receiptBox"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="primary-btn" id="placeOrderBtn">Buat Pesanan Sekarang</button>
+      <button class="cancel-btn" id="closeModal">Batal, kembali ke keranjang</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PROFILE MODAL ================= -->
+<div class="modal-overlay" id="profileModalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="display">Profil Saya</h2>
+      <p id="profileSubtitle">Ubah data akun Anda di sini.</p>
+    </div>
+    <div class="modal-body">
+      <div class="profile-error" id="profileError"></div>
+      <form id="profileForm">
+        <div class="field"><label>Username</label><input type="text" id="profUsername" disabled></div>
+        <div class="field"><label>Nama Lengkap</label><input type="text" id="profName" required></div>
+        <div class="field" id="profPhoneField"><label>No. HP</label><input type="tel" id="profPhone"></div>
+        <div class="field"><label>Kata Sandi Baru</label><input type="password" id="profNewPass" placeholder="Kosongkan jika tidak diganti"></div>
+        <div class="field-hint">Isi hanya jika Anda ingin mengganti kata sandi.</div>
+        <button type="submit" class="admin-submit" style="margin-top:0;">Simpan Perubahan</button>
+        <div class="profile-save-msg" id="profileSaveMsg">Profil berhasil diperbarui.</div>
+      </form>
+    </div>
+    <div class="modal-foot"><button class="cancel-btn" id="closeProfileModal">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+(async function(){
+
+  const CATS = ["Semua", "Sembako", "Minuman", "Snack", "Kebersihan"];
+  const STATUS_FLOW = ["Menunggu", "Diproses", "Dikirim", "Selesai"];
+  const STATUS_LABEL = { Menunggu:"Menunggu Konfirmasi", Diproses:"Diproses", Dikirim:"Sedang Dikirim", Selesai:"Selesai", Dibatalkan:"Dibatalkan" };
+  const POLL_MS = 4000;
+
+  const DEFAULT_PRODUCTS = [
+    {id:1, name:"Beras Pandan Wangi", unit:"per 5 kg", price:68000, icon:"🌾", cat:"Sembako"},
+    {id:2, name:"Minyak Goreng", unit:"per 2 liter", price:32000, icon:"🫙", cat:"Sembako"},
+    {id:3, name:"Gula Pasir", unit:"per 1 kg", price:16000, icon:"🍚", cat:"Sembako"},
+    {id:4, name:"Telur Ayam", unit:"per 1 kg", price:29000, icon:"🥚", cat:"Sembako"},
+    {id:5, name:"Tepung Terigu", unit:"per 1 kg", price:12500, icon:"🌾", cat:"Sembako"},
+    {id:6, name:"Air Mineral", unit:"kardus 600ml x24", price:38000, icon:"💧", cat:"Minuman"},
+    {id:7, name:"Teh Celup", unit:"isi 25 kantong", price:9500, icon:"🍵", cat:"Minuman"},
+    {id:8, name:"Kopi Sachet", unit:"isi 10 sachet", price:14000, icon:"☕", cat:"Minuman"},
+    {id:9, name:"Keripik Singkong", unit:"per 200 gr", price:11000, icon:"🍪", cat:"Snack"},
+    {id:10, name:"Biskuit Kaleng", unit:"per kaleng", price:24500, icon:"🍘", cat:"Snack"},
+    {id:11, name:"Sabun Cuci Piring", unit:"per 800 ml", price:14500, icon:"🧴", cat:"Kebersihan"},
+    {id:12, name:"Deterjen Bubuk", unit:"per 1.8 kg", price:27000, icon:"🧼", cat:"Kebersihan"},
+    {id:13, name:"Tisu Gulung", unit:"isi 6 rol", price:19000, icon:"🧻", cat:"Kebersihan"},
+    {id:14, name:"Sapu Lantai", unit:"per buah", price:22000, icon:"🧹", cat:"Kebersihan"},
+  ];
+  const DEFAULT_ACCOUNTS = { admin: {password:"admin123", role:"admin", name:"Admin Toko"} };
+
+  const fmt = n => "Rp " + Number(n).toLocaleString('id-ID');
+  const fmtDate = iso => new Date(iso).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+
+  let products = [];
+  let accounts = {};
+  let orders = [];
+  let session = null;
+  let activeCat = "Semua";
+  let searchTerm = "";
+  let cart = {};
+  let editingId = null;
+  let currentView = 'auth'; // auth | shop | orders | admin
+  let lastSeenOrderUpdate = {}; // orderId -> status, to detect changes for ping
+
+  // ---------- storage helpers ----------
+  // window.storage only exists inside Claude's artifact panel. If this file
+  // is opened standalone (downloaded and double-clicked, or hosted elsewhere),
+  // that API is missing entirely — every call would throw immediately.
+  // We detect that case and fall back to localStorage so the app still works,
+  // just without cross-user/cross-device sharing.
+  const HAS_PLATFORM_STORAGE = !!(window.storage && typeof window.storage.get === 'function');
+  let usingFallbackStorage = !HAS_PLATFORM_STORAGE;
+  if(usingFallbackStorage){
+    console.warn('window.storage tidak tersedia — menggunakan localStorage sebagai fallback (data hanya lokal, tidak dibagikan).');
+    const banner = document.getElementById('fallbackBanner');
+    if(banner) banner.classList.remove('hidden');
+  }
+
+  function fallbackKey(key, shared){ return 'toko_rukun::' + (shared ? 'shared' : 'local') + '::' + key; }
+
+  // Distinguishes "key doesn't exist yet" (legit empty) from "request failed"
+  // (transient network/storage error) so a failed read never wipes local state.
+  async function safeGetRaw(key, shared){
+    if(usingFallbackStorage){
+      try{
+        const raw = localStorage.getItem(fallbackKey(key, shared));
+        return { ok:true, value: raw };
+      } catch(e){
+        return { ok:false, value:null, error:e };
+      }
+    }
+    try{
+      const r = await window.storage.get(key, shared);
+      return { ok:true, value: r ? r.value : null };
+    } catch(e){
+      // storage.get throws for missing keys too — treat as "ok, empty" only
+      // the first time; otherwise treat as failure so we don't clobber state.
+      return { ok:false, value:null, error:e };
+    }
+  }
+  async function safeSetReliable(key, value, shared, maxRetries){
+    if(usingFallbackStorage){
+      try{ localStorage.setItem(fallbackKey(key, shared), value); return true; }
+      catch(e){ console.error('localStorage set failed', e); return false; }
+    }
+    maxRetries = maxRetries == null ? 2 : maxRetries;
+    for(let attempt = 0; attempt <= maxRetries; attempt++){
+      try{
+        const res = await window.storage.set(key, value, shared);
+        if(res) return true;
+      } catch(e){
+        console.error('storage set failed (attempt ' + attempt + ')', e);
+      }
+      if(attempt < maxRetries) await new Promise(r => setTimeout(r, 350));
+    }
+    return false;
+  }
+  async function safeDelete(key, shared){
+    if(usingFallbackStorage){ try{ localStorage.removeItem(fallbackKey(key, shared)); } catch(e){} return; }
+    try{ await window.storage.delete(key, shared); } catch(e){}
+  }
+
+  async function loadProducts(){
+    const r = await safeGetRaw('shop_products', true);
+    if(r.value){ try{ products = JSON.parse(r.value); return; } catch(e){} }
+    if(!r.ok) return; // transient failure — keep whatever we had, don't reset
+    products = DEFAULT_PRODUCTS.slice();
+    await safeSetReliable('shop_products', JSON.stringify(products), true);
+  }
+  async function saveProducts(){ return safeSetReliable('shop_products', JSON.stringify(products), true); }
+
+  async function loadAccounts(){
+    const r = await safeGetRaw('shop_accounts', true);
+    if(r.value){
+      try{
+        accounts = JSON.parse(r.value);
+        if(!accounts.admin || accounts.admin.role !== 'admin'){
+          // admin entry missing/corrupted — self-heal and persist the fix
+          accounts.admin = DEFAULT_ACCOUNTS.admin;
+          await safeSetReliable('shop_accounts', JSON.stringify(accounts), true);
+        }
+        return;
+      } catch(e){ /* corrupted JSON — fall through to rebuild below */ }
+    }
+    if(!r.ok) return; // transient read failure — don't wipe local state
+    accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    await safeSetReliable('shop_accounts', JSON.stringify(accounts), true);
+  }
+  async function saveAccounts(){ return safeSetReliable('shop_accounts', JSON.stringify(accounts), true); }
+
+  async function loadOrders(){
+    const r = await safeGetRaw('shop_orders', true);
+    if(r.value){ try{ orders = JSON.parse(r.value); return; } catch(e){} }
+    if(!r.ok) return; // transient failure — DO NOT reset orders to [], keep local state
+    orders = []; // key genuinely doesn't exist yet — no orders placed so far
+  }
+  async function saveOrders(){ return safeSetReliable('shop_orders', JSON.stringify(orders), true); }
+
+  async function safeGet(key, shared){
+    const r = await safeGetRaw(key, shared);
+    return r.value;
+  }
+  async function safeSet(key, value, shared){ return safeSetReliable(key, value, shared); }
+
+  async function loadSession(){
+    const raw = await safeGet('shop_session', false);
+    if(raw){ try{ session = JSON.parse(raw); } catch(e){ session = null; } }
+  }
+  async function saveSession(){ await safeSet('shop_session', JSON.stringify(session), false); }
+  async function clearSession(){ session = null; await safeDelete('shop_session', false); }
+
+  await Promise.all([loadProducts(), loadAccounts(), loadOrders(), loadSession()]);
+
+  // ================= AUTH SCREEN LOGIC =================
+  const authScreen = document.getElementById('authScreen');
+  const shopScreen = document.getElementById('shopScreen');
+  const adminScreen = document.getElementById('adminScreen');
+  const ordersScreen = document.getElementById('ordersScreen');
+
+  const tabCustomer = document.getElementById('tabCustomer');
+  const tabAdmin = document.getElementById('tabAdmin');
+  const customerAuth = document.getElementById('customerAuth');
+  const adminAuth = document.getElementById('adminAuth');
+
+  tabCustomer.onclick = () => { tabCustomer.classList.add('active'); tabAdmin.classList.remove('active'); customerAuth.classList.remove('hidden'); adminAuth.classList.add('hidden'); };
+  tabAdmin.onclick = () => { tabAdmin.classList.add('active'); tabCustomer.classList.remove('active'); adminAuth.classList.remove('hidden'); customerAuth.classList.add('hidden'); };
+
+  const subLogin = document.getElementById('subLogin');
+  const subRegister = document.getElementById('subRegister');
+  const loginForm = document.getElementById('customerLoginForm');
+  const registerForm = document.getElementById('customerRegisterForm');
+  const authError = document.getElementById('authError');
+
+  subLogin.onclick = () => { subLogin.classList.add('active'); subRegister.classList.remove('active'); loginForm.classList.remove('hidden'); registerForm.classList.add('hidden'); authError.classList.add('hidden'); };
+  subRegister.onclick = () => { subRegister.classList.add('active'); subLogin.classList.remove('active'); registerForm.classList.remove('hidden'); loginForm.classList.add('hidden'); authError.classList.add('hidden'); };
+
+  function showAuthError(msg){ authError.textContent = msg; authError.classList.remove('hidden'); }
+
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    await loadAccounts(); // re-sync in case another session/tab changed accounts
+    const acc = accounts[u];
+    if(!acc || acc.password !== p || acc.role !== 'customer'){ showAuthError('Username atau kata sandi salah.'); return; }
+    session = { username:u, role:'customer', name:acc.name };
+    await saveSession();
+    enterShop();
+  });
+
+  registerForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const u = document.getElementById('regUser').value.trim();
+    const p = document.getElementById('regPass').value;
+    if(!name || !phone || !u || !p){ showAuthError('Mohon lengkapi semua kolom.'); return; }
+    await loadAccounts(); // re-sync so we don't miss a username taken in another session
+    if(accounts[u]){ showAuthError('Username sudah dipakai, coba yang lain.'); return; }
+    accounts[u] = { password:p, role:'customer', name, phone };
+    const success = await saveAccounts();
+    if(!success){ showAuthError('Gagal mendaftar karena masalah koneksi. Silakan coba lagi.'); delete accounts[u]; return; }
+    session = { username:u, role:'customer', name };
+    await saveSession();
+    enterShop();
+  });
+
+  document.getElementById('guestBtn').onclick = () => { session = null; enterShop(); };
+
+  const adminLoginForm = document.getElementById('adminLoginForm');
+  const adminAuthError = document.getElementById('adminAuthError');
+  adminLoginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const u = document.getElementById('adminUser').value.trim();
+    const p = document.getElementById('adminPass').value;
+
+    // re-sync accounts from storage in case another session changed them
+    await loadAccounts();
+
+    let acc = accounts[u];
+
+    // Fallback: the built-in default admin always works, even if the
+    // stored accounts record is missing/corrupted for any reason — and
+    // this also self-heals the stored record for next time.
+    const isDefaultAdminAttempt = u.toLowerCase() === 'admin' && p === DEFAULT_ACCOUNTS.admin.password;
+    if((!acc || acc.role !== 'admin') && isDefaultAdminAttempt){
+      accounts.admin = DEFAULT_ACCOUNTS.admin;
+      await saveAccounts();
+      acc = accounts.admin;
+      session = { username:'admin', role:'admin', name:acc.name };
+      await saveSession();
+      adminAuthError.classList.add('hidden');
+      enterShop();
+      return;
+    }
+
+    if(!acc || acc.password !== p || acc.role !== 'admin'){
+      adminAuthError.textContent = 'Username atau kata sandi admin salah.';
+      adminAuthError.classList.remove('hidden');
+      return;
+    }
+    session = { username:u, role:'admin', name:acc.name };
+    await saveSession();
+    enterShop();
+  });
+
+  // ================= NAV BETWEEN SCREENS =================
+  function hideAllScreens(){
+    authScreen.classList.add('hidden');
+    shopScreen.classList.add('hidden');
+    adminScreen.classList.add('hidden');
+    ordersScreen.classList.add('hidden');
+  }
+  function enterShop(){
+    hideAllScreens();
+    shopScreen.classList.remove('hidden');
+    currentView = 'shop';
+    refreshUserPill();
+    renderChips(); renderGrid(); renderCart(); refreshBadges();
+  }
+  function enterAdmin(){
+    if(!session || session.role !== 'admin') return;
+    hideAllScreens();
+    adminScreen.classList.remove('hidden');
+    currentView = 'admin';
+    renderAdminOrders(); renderAdminTable(); refreshBadges();
+  }
+  function enterOrdersScreen(){
+    if(!session){ hideAllScreens(); authScreen.classList.remove('hidden'); return; }
+    hideAllScreens();
+    ordersScreen.classList.remove('hidden');
+    currentView = 'orders';
+    renderMyOrders(); refreshBadges();
+  }
+  function refreshUserPill(){
+    const pill = document.getElementById('userPill');
+    const goAdminBtn = document.getElementById('goAdminBtn');
+    const myOrdersBtn = document.getElementById('myOrdersBtn');
+    if(session){
+      pill.textContent = (session.role === 'admin' ? '👤 Admin: ' : '👋 ') + session.name;
+      goAdminBtn.classList.toggle('hidden', session.role !== 'admin');
+      myOrdersBtn.classList.toggle('hidden', session.role === 'admin');
+    } else {
+      pill.textContent = '👋 Tamu';
+      goAdminBtn.classList.add('hidden');
+      myOrdersBtn.classList.add('hidden');
+    }
+  }
+  document.getElementById('goAdminBtn').onclick = enterAdmin;
+  document.getElementById('backToShopBtn').onclick = enterShop;
+  document.getElementById('myOrdersBtn').onclick = enterOrdersScreen;
+  document.getElementById('backToShopFromOrders').onclick = enterShop;
+
+  async function doLogout(){
+    await clearSession();
+    document.getElementById('loginUser').value=''; document.getElementById('loginPass').value='';
+    hideAllScreens();
+    authScreen.classList.remove('hidden');
+    currentView = 'auth';
+  }
+  document.getElementById('logoutBtn').onclick = doLogout;
+  document.getElementById('adminLogoutBtn').onclick = doLogout;
+
+  if(session){ enterShop(); } else { authScreen.classList.remove('hidden'); currentView = 'auth'; }
+
+  // ================= SHOP: CHIPS + GRID =================
+  const chipsEl = document.getElementById('chips');
+  CATS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (c === activeCat ? ' active' : '');
+    b.textContent = c; b.dataset.cat = c;
+    b.onclick = () => { activeCat = c; renderChips(); renderGrid(); };
+    chipsEl.appendChild(b);
+  });
+  function renderChips(){ [...chipsEl.children].forEach(b => b.classList.toggle('active', b.dataset.cat === activeCat)); }
+
+  const gridEl = document.getElementById('grid');
+  function renderGrid(){
+    gridEl.innerHTML = '';
+    const items = products.filter(p =>
+      (activeCat === "Semua" || p.cat === activeCat) &&
+      p.name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    if(items.length === 0){
+      gridEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#77776a;">Barang tidak ditemukan.</div>`;
+      return;
+    }
+    items.forEach(p => {
+      const qty = cart[p.id] || 0;
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-top">${p.icon}</div>
+        <div class="card-body">
+          <span class="card-cat">${p.cat}</span>
+          <div class="card-name">${p.name}</div>
+          <div class="card-unit">${p.unit}</div>
+          <div class="tag-row">
+            <span class="price-tag">${Number(p.price).toLocaleString('id-ID')}</span>
+            ${qty === 0
+              ? `<button class="add-btn" data-add="${p.id}">+</button>`
+              : `<div class="qty-stepper"><button data-dec="${p.id}">−</button><span>${qty}</span><button data-inc="${p.id}">+</button></div>`
+            }
+          </div>
+        </div>`;
+      gridEl.appendChild(card);
+    });
+  }
+
+  gridEl.addEventListener('click', e => {
+    const add = e.target.dataset.add, inc = e.target.dataset.inc, dec = e.target.dataset.dec;
+    if(add){ cart[add] = 1; }
+    if(inc){ cart[inc] = (cart[inc]||0) + 1; }
+    if(dec){ cart[dec] = Math.max(0, (cart[dec]||0) - 1); if(cart[dec]===0) delete cart[dec]; }
+    renderGrid(); renderCart();
+  });
+  document.getElementById('searchInput').addEventListener('input', e => { searchTerm = e.target.value; renderGrid(); });
+
+  // ================= CART DRAWER =================
+  const overlay = document.getElementById('overlay');
+  const drawer = document.getElementById('drawer');
+  const drawerBody = document.getElementById('drawerBody');
+  const cartCount = document.getElementById('cartCount');
+  const subtotalAmount = document.getElementById('subtotalAmount');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+
+  function cartEntries(){
+    return Object.entries(cart).map(([id, qty]) => {
+      const p = products.find(pr => String(pr.id) === String(id));
+      return p ? {...p, qty} : null;
+    }).filter(Boolean);
+  }
+
+  function renderCart(){
+    const entries = cartEntries();
+    const totalQty = entries.reduce((s,e) => s + e.qty, 0);
+    const subtotal = entries.reduce((s,e) => s + e.qty * e.price, 0);
+    cartCount.textContent = totalQty;
+    subtotalAmount.textContent = fmt(subtotal);
+    checkoutBtn.disabled = entries.length === 0;
+    if(entries.length === 0){
+      drawerBody.innerHTML = `<div class="empty-cart"><span class="mark">🧺</span>Keranjang masih kosong.<br>Yuk pilih barang dulu.</div>`;
+      return;
+    }
+    drawerBody.innerHTML = entries.map(e => `
+      <div class="cart-item">
+        <div class="icon">${e.icon}</div>
+        <div class="info">
+          <div class="name">${e.name}</div>
+          <div class="unit-price">${fmt(e.price)} / ${e.unit}</div>
+          <div class="row-bottom">
+            <div class="qty-stepper"><button data-dec="${e.id}">−</button><span>${e.qty}</span><button data-inc="${e.id}">+</button></div>
+            <button class="remove-link" data-remove="${e.id}">Hapus</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  drawerBody.addEventListener('click', e => {
+    const inc = e.target.dataset.inc, dec = e.target.dataset.dec, rm = e.target.dataset.remove;
+    if(inc){ cart[inc] = (cart[inc]||0) + 1; }
+    if(dec){ cart[dec] = Math.max(0, (cart[dec]||0) - 1); if(cart[dec]===0) delete cart[dec]; }
+    if(rm){ delete cart[rm]; }
+    renderGrid(); renderCart();
+  });
+
+  function openDrawer(){ overlay.classList.add('show'); drawer.classList.add('show'); }
+  function closeDrawer(){ overlay.classList.remove('show'); drawer.classList.remove('show'); }
+  document.getElementById('openCart').onclick = openDrawer;
+  document.getElementById('closeCart').onclick = closeDrawer;
+  overlay.onclick = () => { closeDrawer(); closeModalFn(); };
+
+  // ================= CHECKOUT MODAL -> CREATE ORDER =================
+  const modalOverlay = document.getElementById('modalOverlay');
+  const receiptBox = document.getElementById('receiptBox');
+
+  function renderReceipt(){
+    const entries = cartEntries();
+    const subtotal = entries.reduce((s,e) => s + e.qty * e.price, 0);
+    receiptBox.innerHTML = `
+      <div class="r-title">TOKO RUKUN</div>
+      <div class="r-sub">Ringkasan Pesanan</div><hr>
+      ${entries.map(e => `<div class="r-line"><span>${e.name} <span class="qty">x${e.qty}</span></span><span>${fmt(e.qty * e.price)}</span></div>`).join('')}
+      <hr><div class="r-line r-total"><span>TOTAL</span><span>${fmt(subtotal)}</span></div>`;
+  }
+
+  function openModal(){
+    if(Object.keys(cart).length === 0) return;
+    if(!session){
+      closeDrawer();
+      hideAllScreens(); authScreen.classList.remove('hidden');
+      tabCustomer.click(); subLogin.click();
+      showAuthError('Silakan masuk atau daftar dulu untuk melanjutkan pemesanan.');
+      return;
+    }
+    const acc = accounts[session.username] || {};
+    document.getElementById('custName').value = session.name || '';
+    document.getElementById('custAddr').value = '';
+    renderReceipt();
+    modalOverlay.classList.add('show');
+  }
+  function closeModalFn(){ modalOverlay.classList.remove('show'); }
+  checkoutBtn.onclick = openModal;
+  document.getElementById('closeModal').onclick = closeModalFn;
+  modalOverlay.addEventListener('click', e => { if(e.target === modalOverlay) closeModalFn(); });
+
+  function genOrderId(){
+    return 'ORD-' + Date.now().toString(36).toUpperCase().slice(-6);
+  }
+
+  document.getElementById('placeOrderBtn').onclick = async () => {
+    const btn = document.getElementById('placeOrderBtn');
+    const name = document.getElementById('custName').value.trim();
+    const addr = document.getElementById('custAddr').value.trim();
+    const pay = document.getElementById('custPay').value;
+    const entries = cartEntries();
+    const subtotal = entries.reduce((s,e) => s + e.qty * e.price, 0);
+    if(!name || !addr){ alert('Mohon isi nama dan alamat pengiriman terlebih dahulu.'); return; }
+    if(entries.length === 0) return;
+
+    const originalLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Mengirim pesanan...';
+
+    // refresh orders before writing to reduce clobbering other concurrent writes
+    await loadOrders();
+
+    const order = {
+      id: genOrderId(),
+      username: session.username,
+      customerName: name,
+      address: addr,
+      payment: pay,
+      items: entries.map(e => ({id:e.id, name:e.name, qty:e.qty, price:e.price, unit:e.unit})),
+      total: subtotal,
+      status: 'Menunggu',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    orders.unshift(order);
+    const success = await saveOrders();
+
+    if(!success){
+      // roll back local state so we don't show an order that was never persisted
+      orders = orders.filter(o => o.id !== order.id);
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+      alert('Gagal mengirim pesanan karena masalah koneksi. Silakan coba lagi.');
+      return;
+    }
+
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+    cart = {};
+    renderGrid(); renderCart();
+    closeModalFn(); closeDrawer();
+    enterOrdersScreen();
+  };
+
+  // ================= MY ORDERS (customer view) =================
+  const ordersListEl = document.getElementById('ordersList');
+
+  function progressSegments(status){
+    const idx = STATUS_FLOW.indexOf(status);
+    return STATUS_FLOW.map((s, i) => {
+      if(status === 'Dibatalkan') return '<div class="seg cancelled"></div>';
+      return `<div class="seg ${i <= idx ? 'done' : ''}"></div>`;
+    }).join('');
+  }
+
+  function renderMyOrders(){
+    if(!session){ ordersListEl.innerHTML = ''; return; }
+    const mine = orders.filter(o => o.username === session.username);
+    if(mine.length === 0){
+      ordersListEl.innerHTML = `<div class="empty-state">Belum ada pesanan. Yuk mulai belanja di toko!</div>`;
+      return;
+    }
+    ordersListEl.innerHTML = mine.map(o => `
+      <div class="order-card">
+        <div class="order-card-top">
+          <div>
+            <div class="order-id">${o.id}</div>
+            <div class="order-date">${fmtDate(o.createdAt)}</div>
+          </div>
+          <span class="status-badge status-${o.status}">${STATUS_LABEL[o.status]}</span>
+        </div>
+        <div class="order-progress">${progressSegments(o.status)}</div>
+        <div class="order-items-mini">${o.items.map(it => `${it.name} x${it.qty}`).join(' · ')}</div>
+        <div class="order-total" style="margin-top:8px;">${fmt(o.total)}</div>
+      </div>
+    `).join('');
+  }
+
+  // ================= PROFILE MODAL =================
+  const profileModalOverlay = document.getElementById('profileModalOverlay');
+  const profileForm = document.getElementById('profileForm');
+  const profileError = document.getElementById('profileError');
+  const profileSaveMsg = document.getElementById('profileSaveMsg');
+  const profPhoneField = document.getElementById('profPhoneField');
+
+  function openProfileModal(){
+    if(!session){ hideAllScreens(); authScreen.classList.remove('hidden'); return; }
+    profileError.classList.remove('show');
+    profileSaveMsg.classList.remove('show');
+    const acc = accounts[session.username] || {};
+    document.getElementById('profUsername').value = session.username;
+    document.getElementById('profName').value = acc.name || session.name || '';
+    document.getElementById('profPhone').value = acc.phone || '';
+    document.getElementById('profNewPass').value = '';
+    profPhoneField.classList.toggle('hidden', session.role === 'admin');
+    document.getElementById('profileSubtitle').textContent =
+      session.role === 'admin' ? 'Ubah data akun admin Anda.' : 'Ubah data akun Anda di sini.';
+    profileModalOverlay.classList.add('show');
+  }
+  function closeProfileModal(){ profileModalOverlay.classList.remove('show'); }
+  document.getElementById('userPill').onclick = openProfileModal;
+  document.getElementById('closeProfileModal').onclick = closeProfileModal;
+  profileModalOverlay.addEventListener('click', e => { if(e.target === profileModalOverlay) closeProfileModal(); });
+
+  profileForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if(!session) return;
+    const name = document.getElementById('profName').value.trim();
+    const phone = document.getElementById('profPhone').value.trim();
+    const newPass = document.getElementById('profNewPass').value;
+    if(!name){ profileError.textContent = 'Nama tidak boleh kosong.'; profileError.classList.add('show'); return; }
+    const acc = accounts[session.username];
+    if(!acc){ profileError.textContent = 'Akun tidak ditemukan.'; profileError.classList.add('show'); return; }
+    acc.name = name;
+    if(session.role !== 'admin') acc.phone = phone;
+    if(newPass){ acc.password = newPass; }
+    await saveAccounts();
+    session.name = name;
+    await saveSession();
+    refreshUserPill();
+    profileError.classList.remove('show');
+    profileSaveMsg.classList.add('show');
+    setTimeout(() => profileSaveMsg.classList.remove('show'), 2200);
+  });
+
+  // ================= ADMIN: PRODUCTS TAB =================
+  const productForm = document.getElementById('productForm');
+  const adminTableBody = document.getElementById('adminTableBody');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const formTitle = document.getElementById('formTitle');
+  const submitProductBtn = document.getElementById('submitProductBtn');
+  const adminToast = document.getElementById('adminToast');
+
+  function renderAdminTable(){
+    adminTableBody.innerHTML = products.map(p => `
+      <tr>
+        <td>${p.icon} ${p.name}<br><span style="color:#8a8a7a; font-size:0.76rem;">${p.unit}</span></td>
+        <td>${p.cat}</td>
+        <td class="num">${fmt(p.price)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn edit" data-edit="${p.id}">Ubah</button>
+            <button class="icon-btn del" data-del="${p.id}">Hapus</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  adminTableBody.addEventListener('click', async e => {
+    const editIdAttr = e.target.dataset.edit, delId = e.target.dataset.del;
+    if(editIdAttr){
+      const p = products.find(pr => String(pr.id) === editIdAttr);
+      if(!p) return;
+      editingId = p.id;
+      document.getElementById('pName').value = p.name;
+      document.getElementById('pCat').value = p.cat;
+      document.getElementById('pUnit').value = p.unit;
+      document.getElementById('pPrice').value = p.price;
+      document.getElementById('pIcon').value = p.icon;
+      formTitle.textContent = 'Ubah Barang';
+      submitProductBtn.textContent = 'Simpan Perubahan';
+      cancelEditBtn.classList.remove('hidden');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    if(delId){
+      if(!confirm('Hapus barang ini dari katalog?')) return;
+      products = products.filter(pr => String(pr.id) !== delId);
+      await saveProducts();
+      renderAdminTable(); renderGrid();
+      showAdminToast('Barang berhasil dihapus.');
+    }
+  });
+
+  function resetForm(){
+    editingId = null;
+    productForm.reset();
+    formTitle.textContent = 'Tambah Barang Baru';
+    submitProductBtn.textContent = 'Simpan Barang';
+    cancelEditBtn.classList.add('hidden');
+  }
+  cancelEditBtn.onclick = resetForm;
+
+  function showAdminToast(msg){
+    adminToast.textContent = msg;
+    adminToast.classList.add('show');
+    setTimeout(() => adminToast.classList.remove('show'), 2200);
+  }
+
+  productForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = document.getElementById('pName').value.trim();
+    const cat = document.getElementById('pCat').value;
+    const unit = document.getElementById('pUnit').value.trim();
+    const price = Number(document.getElementById('pPrice').value);
+    const icon = document.getElementById('pIcon').value.trim() || '🛒';
+    if(editingId){
+      const p = products.find(pr => pr.id === editingId);
+      Object.assign(p, {name, cat, unit, price, icon});
+      showAdminToast('Perubahan barang tersimpan.');
+    } else {
+      const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+      products.push({id:newId, name, cat, unit, price, icon});
+      showAdminToast('Barang baru ditambahkan.');
+    }
+    await saveProducts();
+    renderAdminTable(); renderGrid();
+    resetForm();
+  });
+
+  // ================= ADMIN: TABS =================
+  const adminTabOrders = document.getElementById('adminTabOrders');
+  const adminTabProducts = document.getElementById('adminTabProducts');
+  const adminOrdersPanel = document.getElementById('adminOrdersPanel');
+  const adminProductsPanel = document.getElementById('adminProductsPanel');
+
+  adminTabOrders.onclick = () => {
+    adminTabOrders.classList.add('active'); adminTabProducts.classList.remove('active');
+    adminOrdersPanel.classList.remove('hidden'); adminProductsPanel.classList.add('hidden');
+    renderAdminOrders();
+  };
+  adminTabProducts.onclick = () => {
+    adminTabProducts.classList.add('active'); adminTabOrders.classList.remove('active');
+    adminProductsPanel.classList.remove('hidden'); adminOrdersPanel.classList.add('hidden');
+    renderAdminTable();
+  };
+
+  // ================= ADMIN: ORDERS TAB =================
+  const adminOrdersBody = document.getElementById('adminOrdersBody');
+  const adminOrdersEmpty = document.getElementById('adminOrdersEmpty');
+
+  function nextStatusOptions(status){
+    if(status === 'Selesai' || status === 'Dibatalkan') return [];
+    const idx = STATUS_FLOW.indexOf(status);
+    const opts = [];
+    if(idx >= 0 && idx < STATUS_FLOW.length - 1) opts.push(STATUS_FLOW[idx+1]);
+    if(status !== 'Dikirim') opts.push('Dibatalkan');
+    return opts;
+  }
+
+  function renderAdminOrders(){
+    if(orders.length === 0){
+      adminOrdersBody.innerHTML = '';
+      adminOrdersEmpty.classList.remove('hidden');
+      return;
+    }
+    adminOrdersEmpty.classList.add('hidden');
+    adminOrdersBody.innerHTML = orders.map(o => `
+      <tr>
+        <td class="mono">${o.id}<br><span style="color:#8a8a7a; font-size:0.74rem;">${fmtDate(o.createdAt)}</span></td>
+        <td>${o.customerName}<br><span style="color:#8a8a7a; font-size:0.76rem;">${o.address}</span></td>
+        <td class="order-items-mini">${o.items.map(it => `${it.name} x${it.qty}`).join('<br>')}</td>
+        <td class="num">${fmt(o.total)}<br><span style="color:#8a8a7a; font-size:0.74rem;">${o.payment}</span></td>
+        <td><span class="status-badge status-${o.status}">${STATUS_LABEL[o.status]}</span></td>
+        <td>
+          <div class="row-actions">
+            ${nextStatusOptions(o.status).map(s =>
+              `<button class="icon-btn go" data-setstatus="${o.id}" data-newstatus="${s}">${s === 'Dibatalkan' ? 'Batalkan' : 'Set: ' + s}</button>`
+            ).join('')}
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  adminOrdersBody.addEventListener('click', async e => {
+    const oid = e.target.dataset.setstatus, newStatus = e.target.dataset.newstatus;
+    if(!oid || !newStatus) return;
+    await loadOrders();
+    const o = orders.find(ord => ord.id === oid);
+    if(!o) return;
+    const prevStatus = o.status;
+    o.status = newStatus;
+    o.updatedAt = new Date().toISOString();
+    const success = await saveOrders();
+    if(!success){
+      o.status = prevStatus; // roll back
+      showAdminToast('Gagal menyimpan perubahan status. Coba lagi.');
+      renderAdminOrders();
+      return;
+    }
+    renderAdminOrders();
+    showAdminToast(`Status pesanan ${oid} diubah ke "${STATUS_LABEL[newStatus]}".`);
+  });
+
+  // ================= BADGES / NOTIFICATIONS =================
+  function refreshBadges(){
+    // admin: count orders waiting for action
+    const pendingCount = orders.filter(o => o.status !== 'Selesai' && o.status !== 'Dibatalkan').length;
+    const adminPing = document.getElementById('adminPing');
+    const ordersTabPing = document.getElementById('ordersTabPing');
+    if(pendingCount > 0){
+      adminPing.textContent = pendingCount; adminPing.classList.remove('hidden');
+      ordersTabPing.textContent = pendingCount; ordersTabPing.classList.remove('hidden');
+    } else {
+      adminPing.classList.add('hidden'); ordersTabPing.classList.add('hidden');
+    }
+
+    // customer: count of own orders (just show total active orders as indicator)
+    const ordersPing = document.getElementById('ordersPing');
+    if(session && session.role !== 'admin'){
+      const mineActive = orders.filter(o => o.username === session.username && o.status !== 'Selesai' && o.status !== 'Dibatalkan').length;
+      if(mineActive > 0){ ordersPing.textContent = mineActive; ordersPing.classList.remove('hidden'); }
+      else{ ordersPing.classList.add('hidden'); }
+    } else {
+      ordersPing.classList.add('hidden');
+    }
+  }
+
+  // ================= POLLING FOR "REAL-TIME" UPDATES =================
+  setInterval(async () => {
+    const prevOrdersJSON = JSON.stringify(orders);
+    await loadOrders();
+    const changed = JSON.stringify(orders) !== prevOrdersJSON;
+    if(!changed) return;
+
+    refreshBadges();
+    if(currentView === 'orders') renderMyOrders();
+    if(currentView === 'admin'){
+      if(!adminOrdersPanel.classList.contains('hidden')) renderAdminOrders();
+    }
+  }, POLL_MS);
+
+})();
+</script>
+
+</body>
+</html>
